@@ -1,0 +1,69 @@
+{
+  "_nota": "DATOS DE EJEMPLO para la demo. Reemplazar por la información real que provea el Municipio.",
+  "ciudad": "Arrecifes, Provincia de Buenos Aires",
+  "bot": {
+    "nombre": "Arre",
+    "saludo": "¡Hola! Soy Arre, el asistente virtual de la ciudad de Arrecifes. Te puedo ayudar con farmacias de turno, bancos, salud, turnos, trámites y reclamos. ¿Qué necesitás?"
+  },
+  "emergencias": [
+    { "servicio": "Emergencias / Policía", "telefono": "911" },
+    { "servicio": "SAME / Emergencias médicas", "telefono": "107" },
+    { "servicio": "Bomberos", "telefono": "100" },
+    { "servicio": "Defensa Civil", "telefono": "103" },
+    { "servicio": "Violencia de género (Línea 144)", "telefono": "144" }
+  ],
+  "farmacias": {
+    "lista": [
+      { "nombre": "Farmacia Ejemplo Centro", "direccion": "Calle Ejemplo 100", "telefono": "(02478) 00-0001", "horario": "Lun a Sáb 8:00 a 21:00" },
+      { "nombre": "Farmacia Ejemplo Norte", "direccion": "Calle Ejemplo 200", "telefono": "(02478) 00-0002", "horario": "Lun a Sáb 8:30 a 20:30" },
+      { "nombre": "Farmacia Ejemplo Sur", "direccion": "Calle Ejemplo 300", "telefono": "(02478) 00-0003", "horario": "Lun a Vie 8:00 a 20:00, Sáb 8:00 a 13:00" },
+      { "nombre": "Farmacia Ejemplo Plaza", "direccion": "Calle Ejemplo 400", "telefono": "(02478) 00-0004", "horario": "Lun a Sáb 8:00 a 21:00" }
+    ],
+    "turnos": {
+      "_ayuda": "Rotación diaria: el día 'inicio' está de turno la primera de 'orden', al día siguiente la segunda, y así. El turno cambia a las 'cambio_hora'.",
+      "inicio": "2026-12-01",
+      "cambio_hora": "08:00",
+      "orden": ["Farmacia Ejemplo Centro", "Farmacia Ejemplo Norte", "Farmacia Ejemplo Sur", "Farmacia Ejemplo Plaza"]
+    }
+  },
+  "bancos": [
+    { "nombre": "Banco Provincia (sucursal ejemplo)", "direccion": "Calle Ejemplo 500", "horario_atencion": "Lun a Vie 8:00 a 13:00", "cajeros": "24 hs" },
+    { "nombre": "Banco Nación (sucursal ejemplo)", "direccion": "Calle Ejemplo 600", "horario_atencion": "Lun a Vie 8:00 a 13:00", "cajeros": "24 hs" }
+  ],
+  "salud": {
+    "hospital": { "nombre": "Hospital Municipal (ejemplo)", "direccion": "Calle Ejemplo 700", "telefono": "(02478) 00-0100", "guardia": "24 hs" },
+    "caps": [
+      { "nombre": "CAPS Barrio Ejemplo 1", "direccion": "Calle Ejemplo 800", "horario": "Lun a Vie 7:00 a 14:00" },
+      { "nombre": "CAPS Barrio Ejemplo 2", "direccion": "Calle Ejemplo 900", "horario": "Lun a Vie 7:00 a 14:00" }
+    ],
+    "telemedicina": {
+      "descripcion": "Consultas médicas por videollamada para clínica general y pediatría (no emergencias).",
+      "horario": "Lun a Vie 9:00 a 17:00",
+      "como_acceder": "Pedí el turno por este chat indicando 'telemedicina'. Te llega el link de la videollamada por WhatsApp."
+    },
+    "especialidades_con_turno": ["Clínica médica", "Pediatría", "Ginecología", "Odontología", "Cardiología", "Telemedicina"]
+  },
+  "municipio": {
+    "direccion": "Palacio Municipal (dirección de ejemplo)",
+    "telefono": "(02478) 00-0200",
+    "horario": "Lun a Vie 7:00 a 13:00",
+    "web": "https://www.arrecifes.gob.ar (verificar)"
+  },
+  "tramites": [
+    { "nombre": "Licencia de conducir", "donde": "Oficina de Tránsito (ejemplo)", "requisitos": "DNI, certificado de grupo sanguíneo, libre deuda de multas", "horario": "Lun a Vie 7:00 a 12:00" },
+    { "nombre": "Pago de tasas municipales", "donde": "Palacio Municipal o online", "requisitos": "Número de partida / cuenta", "horario": "Lun a Vie 7:00 a 13:00" },
+    { "nombre": "Habilitación comercial", "donde": "Dirección de Habilitaciones (ejemplo)", "requisitos": "DNI, contrato o título, plano del local", "horario": "Lun a Vie 7:00 a 13:00" }
+  ],
+  "transporte": [
+    { "servicio": "Terminal de ómnibus (ejemplo)", "info": "Consultar horarios de micros a Capital, Pergamino y San Pedro en boletería." }
+  ],
+  "residuos": {
+    "recoleccion": "Domingo a viernes desde las 20:00 (ejemplo)",
+    "reciclables": "Miércoles (ejemplo)",
+    "poda_y_voluminosos": "Pedir retiro por este chat como reclamo."
+  },
+  "novedades": [
+    "Ejemplo: Campaña de vacunación antigripal en CAPS, de lunes a viernes.",
+    "Ejemplo: Corte de tránsito en calle X por obras hasta el viernes."
+  ]
+}

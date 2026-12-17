@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistente de Arrecifes</title>
+<style>
+  :root { --verde:#0b6e4f; --verde2:#e7f4ee; --fondo:#efeae2; --txt:#1b1b1b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:#d9dbd5; color:var(--txt); }
+  .app { max-width:480px; height:100dvh; margin:0 auto; display:flex; flex-direction:column; background:var(--fondo); box-shadow:0 0 30px rgba(0,0,0,.15); }
+  header { background:var(--verde); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:12px; }
+  .avatar { width:40px; height:40px; border-radius:50%; background:#fff; color:var(--verde); display:grid; place-items:center; font-weight:700; }
+  header h1 { font-size:16px; margin:0; }
+  header small { opacity:.85; font-size:12px; }
+  #chat { flex:1; overflow-y:auto; padding:16px 12px; display:flex; flex-direction:column; gap:8px; }
+  .msg { max-width:82%; padding:8px 12px; border-radius:10px; line-height:1.4; font-size:15px; white-space:pre-wrap; word-wrap:break-word; box-shadow:0 1px 1px rgba(0,0,0,.08); }
+  .bot { background:#fff; align-self:flex-start; border-top-left-radius:2px; }
+  .user { background:#d9fdd3; align-self:flex-end; border-top-right-radius:2px; }
+  .typing { color:#777; font-style:italic; }
+  .chips { display:flex; gap:6px; overflow-x:auto; padding:8px 10px; background:var(--fondo); }
+  .chips button { flex:none; border:1px solid var(--verde); background:#fff; color:var(--verde); border-radius:16px; padding:6px 12px; font-size:13px; cursor:pointer; }
+  .chips button:hover { background:var(--verde2); }
+  form { display:flex; gap:8px; padding:10px; background:#f0f0f0; }
+  input { flex:1; border:none; border-radius:20px; padding:12px 16px; font-size:15px; outline:none; }
+  form button { border:none; background:var(--verde); color:#fff; width:46px; height:46px; border-radius:50%; font-size:18px; cursor:pointer; }
+  .aviso { font-size:11px; text-align:center; color:#666; padding:4px; background:#fff8d6; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="avatar">A</div>
+    <div><h1 id="nombre">Asistente de Arrecifes</h1><small id="estado">en línea</small></div>
+  </header>
+  <div class="aviso">Demo — los datos son de ejemplo</div>
+  <div id="chat" aria-live="polite"></div>
+  <div class="chips" id="chips">
+    <button>💊 Farmacia de turno</button>
+    <button>🏦 Horario de bancos</button>
+    <button>🩺 Pedir turno médico</button>
+    <button>💻 Telemedicina</button>
+    <button>🚧 Hacer un reclamo</button>
+    <button>🚨 Emergencias</button>
+    <button>♻️ Recolección de residuos</button>
+  </div>
+  <form id="form">
+    <input id="input" placeholder="Escribí tu consulta..." autocomplete="off">
+    <button aria-label="Enviar">➤</button>
+  </form>
+</div>
+<script>
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const history = [];
+
+function add(text, who) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  // negritas estilo WhatsApp: *texto* o **texto**
+  const esc = text.replace(/[&<>]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[c]));
+  d.innerHTML = esc.replace(/\*\*(.+?)\*\*|\*(.+?)\*/g, (_, a, b) => `<b>${a || b}</b>`);
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+
+async function send(text) {
+  text = text.trim();
+  if (!text) return;
+  add(text, 'user');
+  history.push({ role: 'user', content: text });
+  const t = add('escribiendo…', 'bot typing');
+  try {
+    const r = await fetch('/api/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ history }) });
+    const { reply } = await r.json();
+    t.remove();
+    add(reply, 'bot');
+    history.push({ role: 'assistant', content: reply });
+  } catch {
+    t.remove();
+    add('Uy, hubo un problema de conexión. Probá de nuevo.', 'bot');
+  }
+}
+
+document.getElementById('form').onsubmit = e => { e.preventDefault(); send(input.value); input.value = ''; };
+document.querySelectorAll('#chips button').forEach(b => b.onclick = () => send(b.textContent.replace(/^\S+\s/, '')));
+
+fetch('/api/config').then(r => r.json()).then(c => {
+  document.getElementById('nombre').textContent = c.nombre ? `${c.nombre} · Arrecifes` : 'Asistente de Arrecifes';
+  if (!c.ia) document.getElementById('estado').textContent = 'modo básico (sin IA)';
+  add(c.saludo || '¡Hola! ¿En qué te puedo ayudar?', 'bot');
+});
+</script>
+</body>
+</html>

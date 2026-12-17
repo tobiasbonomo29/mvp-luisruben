@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Chatbot de la Ciudad de Arrecifes — Propuesta técnica</title>
+<style>
+  @page { size: A4; margin: 18mm 18mm 20mm; }
+  :root { --verde:#0b6e4f; --verde-claro:#e7f4ee; --gris:#5b6168; --borde:#dfe3e1; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color:#1d2125; font-size:10.5pt; line-height:1.5; margin:0; }
+  h1 { font-size:26pt; line-height:1.15; margin:0 0 8px; color:var(--verde); }
+  h2 { font-size:15pt; color:var(--verde); margin:26px 0 8px; padding-bottom:4px; border-bottom:2px solid var(--verde-claro); break-after:avoid; }
+  h3 { font-size:11.5pt; margin:16px 0 4px; break-after:avoid; }
+  p { margin:6px 0; }
+  ul { margin:6px 0; padding-left:18px; }
+  li { margin:2px 0; }
+  table { width:100%; border-collapse:collapse; margin:8px 0; font-size:9.8pt; break-inside:avoid; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--borde); vertical-align:top; }
+  th { background:var(--verde-claro); color:#173d30; font-weight:600; }
+  .portada { height:250mm; display:flex; flex-direction:column; justify-content:space-between; break-after:page; }
+  .portada .tag { display:inline-block; background:var(--verde); color:#fff; padding:4px 10px; border-radius:4px; font-size:9pt; letter-spacing:.06em; text-transform:uppercase; }
+  .portada .sub { font-size:13pt; color:var(--gris); max-width:140mm; }
+  .portada .bloque { border-left:4px solid var(--verde); padding:4px 0 4px 14px; color:var(--gris); font-size:10pt; }
+  .resumen { background:var(--verde-claro); border-radius:8px; padding:12px 16px; margin:10px 0; break-inside:avoid; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:8px 0; }
+  .card { border:1px solid var(--borde); border-radius:8px; padding:10px 12px; break-inside:avoid; }
+  .card b { color:var(--verde); }
+  .nota { font-size:9pt; color:var(--gris); }
+  .flujo { display:flex; align-items:center; justify-content:space-between; gap:4px; margin:12px 0; font-size:8.8pt; }
+  .flujo span { border:1px solid var(--verde); border-radius:6px; padding:6px 8px; background:#fff; text-align:center; white-space:nowrap; }
+  .flujo i { color:var(--verde); font-style:normal; font-weight:700; }
+  .salto { break-before:page; }
+  .chat { width:68mm; border:1px solid var(--borde); border-radius:10px; background:#efeae2; padding:8px; font-size:9pt; float:right; margin:0 0 8px 12px; }
+  .chat div { background:#fff; border-radius:6px; padding:5px 8px; margin:4px 0; max-width:85%; }
+  .chat .u { background:#d9fdd3; margin-left:auto; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <div>
+    <span class="tag">Propuesta técnica</span>
+    <h1 style="margin-top:24px">Chatbot de la Ciudad<br>de Arrecifes</h1>
+    <p class="sub">Un canal de atención al vecino por WhatsApp y web, disponible las 24 horas. Este documento describe la tecnología, el diseño, el mantenimiento y los costos del proyecto.</p>
+  </div>
+  <div class="bloque">
+    Diciembre 2026 · Versión 1.0<br>
+    La demo funcional se presenta junto con este documento.
+  </div>
+</section>
+
+<h2>1. Resumen</h2>
+<div class="resumen">
+  <p><b>Qué es:</b> un asistente virtual que contesta las consultas de los vecinos en lenguaje natural y recibe pedidos de turnos y reclamos. Funciona por WhatsApp, que es donde ya está la gente, y por la web.</p>
+  <p><b>De quién es:</b> de la ciudad. Usa una identidad institucional neutral, sin marcas partidarias, para que siga funcionando gane quien gane.</p>
+  <p><b>Cómo se mantiene:</b> el municipio actualiza la información desde un panel propio, sin depender de un programador. Un mantenimiento mensual cubre la infraestructura, los ajustes y los servicios nuevos.</p>
+</div>
+
+<h3>Servicios de la primera versión</h3>
+<div class="grid">
+  <div class="card"><b>Farmacias de turno.</b> Se calculan solas cada día a partir de la rotación cargada.</div>
+  <div class="card"><b>Bancos y cajeros.</b> Direcciones y horarios de atención.</div>
+  <div class="card"><b>Salud.</b> Hospital, guardia, salitas (CAPS) y especialidades.</div>
+  <div class="card"><b>Turnos y telemedicina.</b> El bot toma el pedido y el área de salud lo confirma.</div>
+  <div class="card"><b>Reclamos.</b> Luminarias, baches, residuos y poda, con número de seguimiento.</div>
+  <div class="card"><b>Trámites, emergencias y novedades.</b> Requisitos, teléfonos útiles y avisos.</div>
+</div>
+
+<h2>2. Cómo funciona</h2>
+<div class="flujo">
+  <span>Vecino<br><small>WhatsApp / web</small></span><i>→</i>
+  <span>Servidor del bot</span><i>→</i>
+  <span>Modelo de IA<br><small>entiende y redacta</small></span><i>⇄</i>
+  <span>Base de datos<br><small>info oficial + pedidos</small></span><i>←</i>
+  <span>Panel del<br>municipio</span>
+</div>
+<p>La IA <b>no responde con lo que "sabe" de internet</b>. Responde únicamente con la información oficial que carga el municipio. Si un dato no está, lo dice y deriva al teléfono del municipio. Así se evitan respuestas inventadas.</p>
+<p>Cuando el vecino pide un turno o hace un reclamo, el bot le pide los datos que faltan y registra el pedido en la base. El pedido aparece en el panel del área que corresponde.</p>
+
+<h2>3. Stack tecnológico propuesto</h2>
+<table>
+  <tr><th style="width:24%">Componente</th><th style="width:34%">Tecnología</th><th>Por qué</th></tr>
+  <tr><td>Canal principal</td><td>WhatsApp Business Cloud API (Meta), con número oficial verificado</td><td>Es la API oficial de Meta. Las respuestas a consultas del vecino no tienen costo de mensajería.</td></tr>
+  <tr><td>Canal web</td><td>Widget de chat embebible en la web municipal</td><td>Para quien no usa WhatsApp. Es la versión que se muestra en la demo.</td></tr>
+  <tr><td>Backend</td><td>Node.js con TypeScript</td><td>Es un ecosistema muy difundido, fácil de mantener y de conseguir programadores.</td></tr>
+  <tr><td>Hosting</td><td>Vercel (serverless)</td><td>Escala solo con la demanda, tiene alta disponibilidad y cuesta poco con este volumen.</td></tr>
+  <tr><td>Base de datos</td><td>PostgreSQL gestionado (Supabase o Neon)</td><td>Guarda la información de servicios, los turnos, los reclamos, el historial y las métricas. Incluye backups automáticos.</td></tr>
+  <tr><td>Inteligencia artificial</td><td>Modelo de lenguaje vía API, con "herramientas" para registrar pedidos. En la demo se usa Groq (modelo abierto GPT-OSS 120B).</td><td>La IA se puede cambiar de proveedor sin rehacer el bot. Antes de lanzar se compara costo y calidad entre Groq, OpenAI, Anthropic y Google.</td></tr>
+  <tr><td>Panel del municipio</td><td>Aplicación web (Next.js) con usuarios y roles</td><td>Cada área ve y edita solo lo suyo: salud, obras, tránsito o administración.</td></tr>
+  <tr><td>Monitoreo</td><td>Registro de errores (Sentry) y monitor de disponibilidad</td><td>Avisa si algo falla antes de que lo note el vecino.</td></tr>
+</table>
+<p class="nota">La demo actual ya sigue esta arquitectura en versión simplificada. En la demo, la información vive en un archivo y los cambios del panel no son permanentes. En producción todo eso pasa a la base de datos.</p>
+
+<h3>Resguardos de la IA</h3>
+<ul>
+  <li>Responde solo con la información oficial cargada y nunca inventa teléfonos, direcciones ni horarios.</li>
+  <li>No da diagnósticos médicos: deriva a la guardia, a los CAPS o a telemedicina.</li>
+  <li>Ante una emergencia, lo primero que hace es indicar el número que corresponde (911, 107, 100).</li>
+  <li>Mantiene neutralidad institucional: no habla de política, partidos ni candidatos.</li>
+  <li>Si la IA no está disponible, el bot sigue respondiendo en modo básico por palabras clave.</li>
+</ul>
+
+<h2 class="salto">4. Diseño</h2>
+<div class="chat">
+  <div class="u">hola que farmacia esta abierta ahora?</div>
+  <div>💊 Hoy está de turno <b>Farmacia Centro</b><br>📍 Calle 123<br>📞 (02478) 00-0001</div>
+  <div class="u">gracias! y el banco provincia hasta que hora atiende</div>
+  <div>🏦 Banco Provincia atiende de lunes a viernes de 8 a 13 hs. Los cajeros funcionan las 24 hs.</div>
+</div>
+<h3>Identidad</h3>
+<ul>
+  <li>El bot tiene un <b>nombre y un avatar propios de la ciudad</b>, como "Boti" en CABA. En la demo se llama "Arre", pero es una propuesta abierta.</li>
+  <li>Usa los colores y el escudo de Arrecifes, sin logos de gestión ni de partidos.</li>
+  <li>Habla en español rioplatense, cercano y respetuoso. Trata de "vos", igual que el vecino.</li>
+</ul>
+<h3>Diseño de la conversación</h3>
+<ul>
+  <li><b>Mensajes cortos</b>, pensados para leer en el celular, con emojis que ayudan a ubicar cada tema.</li>
+  <li><b>Menú con botones</b> para lo más consultado. WhatsApp permite listas de hasta 10 opciones, así nadie tiene que saber qué escribir.</li>
+  <li><b>Pensado para adultos mayores:</b> el bot entiende faltas de ortografía y mensajes informales. A futuro puede responder audios.</li>
+  <li><b>Derivación a una persona:</b> si el bot no puede resolver algo, pasa el número de contacto o el horario de atención del área.</li>
+  <li><b>Accesibilidad en la web:</b> buen contraste, letra legible y compatibilidad con lectores de pantalla.</li>
+</ul>
+<div style="clear:both"></div>
+
+<h2>5. Datos personales y seguridad</h2>
+<p>El bot maneja DNI, teléfonos y pedidos de salud. Por eso cumple la <b>Ley 25.326 de Protección de Datos Personales</b>:</p>
+<ul>
+  <li>Antes de pedir datos personales, el bot muestra un aviso de privacidad y pide consentimiento.</li>
+  <li>Pide solo los datos necesarios para cada trámite.</li>
+  <li>Los datos viajan y se guardan cifrados. Al panel se accede con usuario personal y queda registrado quién vio qué.</li>
+  <li>Los datos se guardan por un plazo definido y después se borran o anonimizan.</li>
+  <li>Los datos pertenecen al municipio, que puede exportarlos cuando quiera.</li>
+</ul>
+<p class="nota">El área legal del municipio debe validar el aviso de privacidad y la inscripción de la base de datos ante la AAIP.</p>
+
+<h2>6. Plan de trabajo</h2>
+<table>
+  <tr><th style="width:30%">Etapa</th><th style="width:16%">Duración</th><th>Qué incluye</th></tr>
+  <tr><td>0. Demo</td><td>Lista</td><td>Chat web funcionando con datos de ejemplo y panel básico.</td></tr>
+  <tr><td>1. Información real</td><td>1 semana</td><td>Relevamiento con el municipio, carga de datos y definición del nombre y la identidad del bot.</td></tr>
+  <tr><td>2. WhatsApp oficial</td><td>1 a 2 semanas</td><td>Alta del número, verificación ante Meta y plantillas de mensajes.</td></tr>
+  <tr><td>3. Panel y base de datos</td><td>1 semana</td><td>Usuarios por área, gestión de turnos y reclamos, y métricas.</td></tr>
+  <tr><td>4. Piloto</td><td>30 días</td><td>Lanzamiento controlado, ajustes por uso real y capacitación del personal.</td></tr>
+</table>
+<p><b>Lanzamiento: en 4 a 5 semanas desde que se aprueba el proyecto.</b> La verificación de Meta depende de que el municipio entregue su documentación a tiempo.</p>
+
+<h3>Etapas siguientes (opcionales)</h3>
+<ul>
+  <li>Integración con la agenda real de turnos del hospital y de los CAPS.</li>
+  <li>Integración con una plataforma de telemedicina (videollamada).</li>
+  <li>Avisos a los vecinos: turno confirmado, reclamo resuelto, alertas climáticas o cortes.</li>
+  <li>Consulta y pago de tasas municipales.</li>
+  <li>Respuesta a audios de WhatsApp.</li>
+</ul>
+
+<h2 class="salto">7. Mantenimiento</h2>
+<p>Un bot municipal no queda terminado el día del lanzamiento. Los servicios cambian, aparecen campañas nuevas y la gente pregunta cosas que no estaban previstas. El mantenimiento mensual cubre:</p>
+<div class="grid">
+  <div class="card"><b>Infraestructura.</b> Servidor, base de datos, IA, backups y certificados.</div>
+  <div class="card"><b>Monitoreo.</b> Disponibilidad 24/7 y corrección de errores.</div>
+  <div class="card"><b>Mejora continua.</b> Revisión de las preguntas que el bot no supo responder para mejorar sus respuestas.</div>
+  <div class="card"><b>Cambios de contenido.</b> Nuevos servicios chicos y campañas, por ejemplo vacunación o eventos.</div>
+  <div class="card"><b>Reporte mensual.</b> Cantidad de consultas, temas, horarios pico y reclamos por barrio.</div>
+  <div class="card"><b>Soporte.</b> Atención al personal municipal que usa el panel.</div>
+</div>
+<p class="nota">Lo que no incluye: las integraciones grandes con sistemas nuevos, como turnos, telemedicina o pagos. Esas se cotizan aparte.</p>
+
+<h2>8. Costos estimados</h2>
+<p>Para estimar el volumen tomamos unos 20.000 adultos. Calculamos entre 5.000 y 15.000 conversaciones por mes una vez instalado el bot. Al principio van a ser menos.</p>
+<table>
+  <tr><th style="width:45%">Concepto</th><th style="width:25%">Monto</th><th>Detalle</th></tr>
+  <tr><td><b>Implementación</b> (pago único)</td><td><b>USD 2.500 – 4.000</b></td><td>Desarrollo, carga de datos, WhatsApp, panel y capacitación.</td></tr>
+  <tr><td><b>Mantenimiento mensual</b></td><td><b>USD 300 – 500</b></td><td>Todo lo descripto en la sección 7.</td></tr>
+  <tr><td>Incluido en el mantenimiento: servidor e IA</td><td>aprox. USD 30 – 100</td><td>Varía según el uso real.</td></tr>
+  <tr><td>WhatsApp: respuestas a consultas</td><td>Sin costo</td><td>Meta no cobra las respuestas a mensajes que inicia el vecino.</td></tr>
+  <tr><td>WhatsApp: avisos que inicia el municipio</td><td>Por mensaje</td><td>Se usa solo si se activan los avisos. Se factura según la tarifa vigente de Meta.</td></tr>
+</table>
+<p class="nota">Son valores de referencia. Se confirman después del relevamiento de la etapa 1.</p>
+
+<div style="break-inside:avoid"><h2>9. Qué necesitamos del municipio</h2>
+<ul>
+  <li>Un <b>referente</b> que coordine con nosotros y valide el contenido.</li>
+  <li>La <b>información oficial</b>: farmacias y su rotación, CAPS, especialidades, trámites, teléfonos y horarios.</li>
+  <li>Un <b>número de teléfono</b> para el WhatsApp oficial y la documentación para verificarlo ante Meta.</li>
+  <li>El <b>logo y los colores</b> institucionales, y la aprobación del nombre del bot.</li>
+  <li>Los <b>responsables de cada área</b> que van a atender los turnos y reclamos desde el panel.</li>
+</ul>
+</div>
+
+</body>
+</html>
